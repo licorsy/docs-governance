@@ -3,9 +3,9 @@ title: "AGENTS.md"
 doc_type: instruction
 description: "Git branch, commit, and merge policy in force for this repository, scaffolded from the git-governance plugin: the branch flow and prefix taxonomy, Conventional Commits, the autonomous-to-develop and human-gated-to-staging/main permission model (including the /promote-window exception), per-branch merge methods and branch lifecycle, the local and remote validation layers, and how companion plugins compose with it."
 status: active
-version: "2.5.0"
+version: "2.6.0"
 created: 2026-08-01
-updated: 2026-11-19
+updated: 2026-11-28
 language: en
 id: agents-instructions
 owner: Alexandre Clemente
@@ -213,10 +213,12 @@ companion plugin's own local hook (e.g. `docgov init --hook` installs
 vendored copy under `.github/`, or an absolute path to a sibling checkout)
 cannot reference it. Running `pre-commit install` overwrites that hook file
 wholesale. Before installing this plugin's `.pre-commit-config.yaml` hooks
-into a repo that already has such a hook, add the companion's check as a
-`repo: local` entry first (see the commented example already checked into a
-target repo's `.pre-commit-config.yaml` if one exists), so the framework
-extends the existing coverage instead of silently deleting it.
+into a repo that already has such a hook, register the companion's check in
+that file first, so the framework extends the existing coverage instead of
+silently deleting it. For docs-governance, that is its published
+`docgov-changed` hook, a remote `repo:` entry with no local path (the
+commented example in this plugin's `.pre-commit-config.yaml`). Use a
+`repo: local` entry only for a companion that publishes no hook.
 
 Each self-hosted plugin marketplace must use **its own plugin name** as its
 marketplace name (`git-governance@git-governance`, `docs-governance@docs-governance`,
