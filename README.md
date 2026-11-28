@@ -338,13 +338,12 @@ node --test
 No path argument — Node's own default test discovery already finds every
 `*.test.js` file under `test/`. This is the form CI actually enforces (see the
 `node-version` matrix in `.github/workflows/tests.yml`) rather than a claim
-made only in prose. Two forms that look equivalent aren't, on Node 20 (still
-widely deployed): a literal `test/*.test.js` glob only resolves if the shell
-expands it first (bash does; the test runner itself gained native glob support
-for file arguments in Node 22), and pointing `--test` at the bare directory
-name (`node --test test`) is treated as a single module argument on Node 24
-and fails, even though it happens to work on Node 20. `node --test` with no
-argument sidesteps both.
+made only in prose. CI runs the two supported LTS lines, Node 22 and 24; the
+action defaults to 24. Pointing `--test` at the bare directory name
+(`node --test test`) looks equivalent but is treated as a single module
+argument on Node 24 and fails. A literal `test/*.test.js` glob works on both
+lines (the test runner expands file-argument globs natively since Node 22),
+but `node --test` with no argument needs neither the glob nor the shell.
 
 ## Non-goals
 
