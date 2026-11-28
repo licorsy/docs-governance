@@ -31,8 +31,8 @@ const RULES = [
   // precision is proven. Each one is inert until the repository declares what
   // to check — `entries: []` for declared_counts/sum_decomposition/facts,
   // empty `scope_dirs`/`root_files` for version_citations (it has no
-  // `entries` field) — and runs and finds nothing until then, which is
-  // different from being disabled.
+  // `entries` field) — and reports `skipped — not configured` until then:
+  // not a pass, and not disabled either (lib/scope.js).
   require('../lib/rules/declared-counts'),
   require('../lib/rules/sum-decomposition'),
   require('../lib/rules/facts'),
@@ -41,8 +41,8 @@ const RULES = [
   require('../lib/rules/sync-destinations'),
   // Phase 4: promotion of layer-4 (LLM-audit) findings that turned out to be
   // mechanically detectable — see README's "The ratchet". Each one is inert
-  // until configured (empty `fragments`/`patterns`/`sequences`), same
-  // "missing data, not an error" convention as every rule above it.
+  // until configured (empty `fragments`/`patterns`/`sequences`) and reports
+  // `skipped — not configured`, same convention as every rule above it.
   require('../lib/rules/fragment-sync'),
   require('../lib/rules/dead-citations'),
   require('../lib/rules/numbered-reference-consistency'),
@@ -390,8 +390,8 @@ module.exports = {
     // ---- Phase 2: content rules, shadow mode until precision is proven ----
     // Each one is inert until you declare what to check — \`entries\` for the
     // first three, \`scope_dirs\`/\`root_files\` for version_citations (it has
-    // no \`entries\` field) — and runs and finds nothing until then (missing
-    // data, not an error). Shadow mode itself is a default this engine applies
+    // no \`entries\` field) — and prints \`skipped — not configured\` until
+    // then (missing data, not an error). Shadow mode itself is a default this engine applies
     // (see \`lib/config.js\`), not a field written here; set \`shadow: false\`
     // below to promote one to blocking. Examples:
     //
