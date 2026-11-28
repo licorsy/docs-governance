@@ -1,4 +1,12 @@
 {
+  "extraKnownMarketplaces": {
+    "git-governance": {
+      "source": { "source": "github", "repo": "licorsy/git-governance" }
+    },
+    "docs-governance": {
+      "source": { "source": "github", "repo": "licorsy/docs-governance" }
+    }
+  },
   "enabledPlugins": {
     "git-governance@git-governance": true,
     "docs-governance@docs-governance": true
