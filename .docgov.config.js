@@ -80,11 +80,12 @@ module.exports = {
       // and a pin that only reports is precisely what let the first entry
       // below drift unnoticed in the repository that SHIPS this rule. Turning
       // it off also makes it ELIGIBLE to run under `--changed` — but that only
-      // matters once the local `docgov-changed` pre-commit hook is actually
-      // installed, and in this repository it currently isn't (see the
-      // commented `repo: local` entry in `.pre-commit-config.yaml`). Until
-      // then, this rule's drift is caught remotely, on `staging`/`main`
-      // promotion PRs, not locally.
+      // matters where the `docgov-changed` pre-commit hook is installed. The
+      // hook is now published (`.pre-commit-hooks.yaml`, README "As a
+      // pre-commit hook"); this repository's own `.pre-commit-config.yaml` is
+      // the git-governance scaffold and still carries only the commented
+      // `repo: local` block, so here this rule's drift is caught remotely, on
+      // `staging`/`main` promotion PRs, until the scaffold adopts the hook.
       shadow: false,
       scope_dirs: ['agents', 'commands'],
       root_files: ['AGENTS.md', 'CLAUDE.md', 'README.md'],

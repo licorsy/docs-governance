@@ -36,7 +36,7 @@ one cannot settle. **Layers 1–3 cost no tokens at all.**
 
 | Layer | What | Cost |
 |---|---|---|
-| 1 | `docgov check --changed` in `pre-commit` | ~50 ms — catches drift before it exists |
+| 1 | `docgov check --changed` in `pre-commit` (the published `docgov-changed` hook, see "As a pre-commit hook") | ~50 ms — catches drift before it exists |
 | 2 | `docgov check` in CI | ~2 s, whole repository |
 | 3 | `ctxlint` context-file hygiene scan | zero tokens — token/staleness analysis on context files |
 | 4 | `doc-consistency-auditor` subagent | tokens — contradiction, ambiguity, description-vs-norm. Scoped by default to what `docgov changed-scope` reports (changed files + direct referrers); `/docgov-audit --full` forces the whole corpus — see that command's own file for the mechanism |
@@ -95,13 +95,33 @@ Scope `pull_request.branches` to wherever this repo already does remote CI —
 usually its promotion point(s), not every branch. This action checks the
 *whole* repository, not just changed files (pair it with `docgov check
 --changed` in `pre-commit` for the changed-files-only, zero-token layer — see
-"The cost ladder" above), so there's rarely a reason to also run it on every
+"As a pre-commit hook" below), so there's rarely a reason to also run it on every
 `push`: a `pull_request` at the branches that matter is normally enough, and
 it avoids firing on every merge into a fast-moving, frequently-merged branch.
 
 If you do add a `push:` trigger anyway, leave `base-sha` empty on it — the
 version-bump rule abstains rather than failing when there is no base to
 compare against.
+
+### As a pre-commit hook
+
+Layer 1 of the cost ladder: `docgov check --changed` on the staged Markdown
+set, before the commit exists. Add to `.pre-commit-config.yaml`:
+
+```yaml
+  - repo: https://github.com/licorsy/docs-governance
+    rev: v1.7.0             # a release tag; v1.7.0 is the first with the hook
+    hooks:
+      - id: docgov-changed
+```
+
+Then `pre-commit run docgov-changed` (or any commit) runs the engine. No local
+path and nothing to install: the hook runs `bin/docgov.js` from pre-commit's own
+clone of this repository, through its `node` shebang, so `node` must be on
+`PATH`. Shadow-mode rules stay skipped under `--changed`, as in CI. If the
+repository already has the raw hook `init --hook` writes to
+`.git/hooks/pre-commit`, use this entry instead of it: `pre-commit install`
+replaces that file.
 
 ### As a Claude Code plugin
 
@@ -165,6 +185,15 @@ runs through first, except
 `facts.required_in`, deliberately — see `lib/rules/facts.js` for why asking
 "does this file state X anywhere?" doesn't carry the same false-positive risk
 that the predicate exists to guard against.
+
+**Rules with nothing to check never print a green summary.** Every rule runs by
+default, configured or not, so the output separates three cases:
+
+| Output | Meaning |
+|---|---|
+| `[rule] skipped — not configured` | The config declares nothing for this rule (no `entries`, `targets`, `fragments`, `patterns`, `sequences` or scope). `frontmatter` and `changelog-retention` ship a default scope (`docs/`, plus `README.md` for the latter); if the config never sets one and the default matches no file, they skip too, with the reason in parentheses. A legitimate choice; never a failure |
+| `docgov: warning: [rule] configured, but its scope resolved to 0 files (…)` | The rule is configured, but its `scope_dirs`/`root_files` matched no file — usually a typo or a renamed directory. Passes by default; fails under `check --strict-scope` (action input `strict-scope: 'true'`), shadow rules included, because it is a setup defect rather than a finding |
+| A summary with a count | The rule examined that many items. `changelog-retention` over files with no body changelog says so ("None of the N scoped file(s) has a body changelog"), and `version-bump` says "No modified versioned document in this diff" when the diff touched none |
 
 ## Configuration
 
@@ -338,13 +367,12 @@ node --test
 No path argument — Node's own default test discovery already finds every
 `*.test.js` file under `test/`. This is the form CI actually enforces (see the
 `node-version` matrix in `.github/workflows/tests.yml`) rather than a claim
-made only in prose. Two forms that look equivalent aren't, on Node 20 (still
-widely deployed): a literal `test/*.test.js` glob only resolves if the shell
-expands it first (bash does; the test runner itself gained native glob support
-for file arguments in Node 22), and pointing `--test` at the bare directory
-name (`node --test test`) is treated as a single module argument on Node 24
-and fails, even though it happens to work on Node 20. `node --test` with no
-argument sidesteps both.
+made only in prose. CI runs the two supported LTS lines, Node 22 and 24; the
+action defaults to 24. Pointing `--test` at the bare directory name
+(`node --test test`) looks equivalent but is treated as a single module
+argument on Node 24 and fails. A literal `test/*.test.js` glob works on both
+lines (the test runner expands file-argument globs natively since Node 22),
+but `node --test` with no argument needs neither the glob nor the shell.
 
 ## Non-goals
 

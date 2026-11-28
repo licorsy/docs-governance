@@ -10,10 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # 20 is the version action/action.yml defaults to; 24 is Active LTS.
-        # Both are exercised here so the README's cross-version test-invocation
-        # claim is enforced by this pipeline, not asserted in prose.
-        node-version: ['20', '24']
+        # The two supported LTS lines: 24 is the version action/action.yml
+        # defaults to, 22 is Maintenance LTS. Node 20 reached end-of-life on
+        # 2026-04-30 and is no longer exercised. Both are run here so the
+        # README's cross-version test-invocation claim is enforced by this
+        # pipeline, not asserted in prose.
+        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
