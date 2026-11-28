@@ -1,6 +1,6 @@
 {
   "name": "docs-governance",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Deterministic documentation-consistency engine — CLI, GitHub Action, pre-commit hook and Claude Code plugin. Cheapest layer first: mechanical checks before any model; the two review subagents handle only what a script cannot.",
   "author": {
     "name": "Licorsy",
