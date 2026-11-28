@@ -1,0 +1,23 @@
+# Cost-ladder layer 1 (README, "The cost ladder"): `docgov check --changed`
+# on the staged Markdown set, before the commit exists. Consumers reference it
+# as an ordinary pre-commit repo, with no machine-specific path:
+#
+#   - repo: https://github.com/licorsy/docs-governance
+#     rev: v1.7.0          # a release tag, never a branch
+#     hooks:
+#       - id: docgov-changed
+#
+# `language: script` runs bin/docgov.js from pre-commit's own clone of this
+# repository, through its `#!/usr/bin/env node` shebang. The engine has no
+# runtime dependencies, so there is nothing to install; `node` must be on
+# PATH. `pass_filenames: false` because `--changed` reads the staged set from
+# git itself, and `always_run: true` so a commit that stages only the config
+# still runs it.
+- id: docgov-changed
+  name: docgov check --changed
+  description: Documentation-consistency checks on the staged Markdown files (docs-governance cost-ladder layer 1)
+  entry: bin/docgov.js
+  args: [check, --changed]
+  language: script
+  pass_filenames: false
+  always_run: true
