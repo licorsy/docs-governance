@@ -83,9 +83,9 @@ module.exports = {
       // matters where the `docgov-changed` pre-commit hook is installed. The
       // hook is now published (`.pre-commit-hooks.yaml`, README "As a
       // pre-commit hook"); this repository's own `.pre-commit-config.yaml` is
-      // the git-governance scaffold and still carries only the commented
-      // `repo: local` block, so here this rule's drift is caught remotely, on
-      // `staging`/`main` promotion PRs, until the scaffold adopts the hook.
+      // the git-governance scaffold, which carries the hook as a commented
+      // entry, so here this rule's drift is still caught remotely, on
+      // `staging`/`main` promotion PRs, until that entry is uncommented.
       shadow: false,
       scope_dirs: ['agents', 'commands'],
       root_files: ['AGENTS.md', 'CLAUDE.md', 'README.md'],
