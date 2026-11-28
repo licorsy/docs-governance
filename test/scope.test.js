@@ -122,3 +122,12 @@ test('CLI: empty scope warns and passes; --strict-scope fails; no line reads "Al
   const strict = runCli(dir, ['--strict-scope']);
   assert.strictEqual(strict.status, 1, strict.stderr);
 });
+
+test('CLI: an unset default scope that matches nothing skips, even under --strict-scope', () => {
+  const dir = tmpRepo();
+  fs.writeFileSync(path.join(dir, '.docgov.config.js'), "module.exports = { engine: '^1' };\n");
+  const strict = runCli(dir, ['--strict-scope']);
+  assert.strictEqual(strict.status, 0, strict.stdout + strict.stderr);
+  assert.match(strict.stdout, /\[frontmatter\] skipped — not configured \(default scope_dirs: docs matched no file\)/);
+  assert.doesNotMatch(strict.stderr, /resolved to 0 files/);
+});
