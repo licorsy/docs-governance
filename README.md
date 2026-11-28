@@ -36,7 +36,7 @@ one cannot settle. **Layers 1–3 cost no tokens at all.**
 
 | Layer | What | Cost |
 |---|---|---|
-| 1 | `docgov check --changed` in `pre-commit` | ~50 ms — catches drift before it exists |
+| 1 | `docgov check --changed` in `pre-commit` (the published `docgov-changed` hook, see "As a pre-commit hook") | ~50 ms — catches drift before it exists |
 | 2 | `docgov check` in CI | ~2 s, whole repository |
 | 3 | `ctxlint` context-file hygiene scan | zero tokens — token/staleness analysis on context files |
 | 4 | `doc-consistency-auditor` subagent | tokens — contradiction, ambiguity, description-vs-norm. Scoped by default to what `docgov changed-scope` reports (changed files + direct referrers); `/docgov-audit --full` forces the whole corpus — see that command's own file for the mechanism |
@@ -95,13 +95,33 @@ Scope `pull_request.branches` to wherever this repo already does remote CI —
 usually its promotion point(s), not every branch. This action checks the
 *whole* repository, not just changed files (pair it with `docgov check
 --changed` in `pre-commit` for the changed-files-only, zero-token layer — see
-"The cost ladder" above), so there's rarely a reason to also run it on every
+"As a pre-commit hook" below), so there's rarely a reason to also run it on every
 `push`: a `pull_request` at the branches that matter is normally enough, and
 it avoids firing on every merge into a fast-moving, frequently-merged branch.
 
 If you do add a `push:` trigger anyway, leave `base-sha` empty on it — the
 version-bump rule abstains rather than failing when there is no base to
 compare against.
+
+### As a pre-commit hook
+
+Layer 1 of the cost ladder: `docgov check --changed` on the staged Markdown
+set, before the commit exists. Add to `.pre-commit-config.yaml`:
+
+```yaml
+  - repo: https://github.com/licorsy/docs-governance
+    rev: v1.7.0             # a release tag; v1.7.0 is the first with the hook
+    hooks:
+      - id: docgov-changed
+```
+
+Then `pre-commit run docgov-changed` (or any commit) runs the engine. No local
+path and nothing to install: the hook runs `bin/docgov.js` from pre-commit's own
+clone of this repository, through its `node` shebang, so `node` must be on
+`PATH`. Shadow-mode rules stay skipped under `--changed`, as in CI. If the
+repository already has the raw hook `init --hook` writes to
+`.git/hooks/pre-commit`, use this entry instead of it: `pre-commit install`
+replaces that file.
 
 ### As a Claude Code plugin
 
