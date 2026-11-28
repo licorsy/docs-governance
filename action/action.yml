@@ -26,7 +26,7 @@ inputs:
   node-version:
     description: 'Node version to run the checks with'
     required: false
-    default: '20'
+    default: '24'
   rule:
     description: 'Comma-separated rule ids to run (default: all enabled)'
     required: false
