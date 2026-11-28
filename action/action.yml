@@ -31,6 +31,10 @@ inputs:
     description: 'Comma-separated rule ids to run (default: all enabled)'
     required: false
     default: ''
+  strict-scope:
+    description: "'true' fails the check when a configured rule's scope resolves to 0 files (see the README, Rules)"
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -45,7 +49,9 @@ runs:
         BASE_SHA: ${{ inputs.base-sha }}
         DOCGOV_CONFIG: ${{ inputs.config }}
         DOCGOV_RULE: ${{ inputs.rule }}
+        DOCGOV_STRICT_SCOPE: ${{ inputs.strict-scope }}
       run: |
         args=(check --config "$DOCGOV_CONFIG")
         [ -n "$DOCGOV_RULE" ] && args+=(--rule "$DOCGOV_RULE")
+        [ "$DOCGOV_STRICT_SCOPE" = "true" ] && args+=(--strict-scope)
         node "${{ github.action_path }}/../bin/docgov.js" "${args[@]}"

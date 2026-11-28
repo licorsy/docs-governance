@@ -124,6 +124,7 @@ function cmdCheck(args) {
   // if both are, since it's the narrower, git-index-verified one.
   const scope = staged || explicitScope;
   const scopeLabel = staged ? 'staged files' : 'scope';
+  const strictScope = !!args.flags['strict-scope'];
 
   let failed = 0;
 
@@ -155,6 +156,16 @@ function cmdCheck(args) {
     if (result.skipped) {
       console.log(`${tag}[${rule.id}] skipped — ${result.reason}`);
       continue;
+    }
+
+    // Configured, but the files it should examine resolved to none
+    // (lib/scope.js). A warning, not a green summary: "All 0 … matched" read
+    // exactly like a pass (docs-governance#63). --strict-scope fails on it,
+    // shadow or not, because it is a setup defect rather than a finding.
+    if (result.emptyScope) {
+      console.error(`docgov: warning: ${tag}[${rule.id}] configured, but its scope resolved to 0 files (${result.emptyScope})`);
+      if (strictScope) failed += 1;
+      if (result.findings.length === 0) continue;
     }
 
     // internal-links reports finding.file as an absolute path (its
@@ -498,7 +509,7 @@ function cmdInit(args) {
 const USAGE = `docgov ${VERSION} — mechanical documentation-consistency checks
 
   docgov check         [--config <path>] [--changed] [--scope-files <path>]
-                        [--base-sha <sha>] [--rule <id,...>]
+                        [--base-sha <sha>] [--rule <id,...>] [--strict-scope]
   docgov changed-scope  [--base-sha <sha> | --since <expr>] [--config <path>]
   docgov init           [--hook] [--force]
   docgov sync-status
@@ -507,7 +518,12 @@ const USAGE = `docgov ${VERSION} — mechanical documentation-consistency checks
                 Rules in shadow mode (\`shadow: true\`, on by default for the
                 Phase 2 content rules — see lib/config.js) never fail the
                 process and never run under --changed; findings print
-                prefixed "[shadow]"
+                prefixed "[shadow]". A rule with nothing configured prints
+                "skipped — not configured"; one configured over a scope that
+                resolves to 0 files prints a warning
+  --strict-scope
+                fail (exit 1) when a configured rule's scope resolves to 0
+                files, shadow rules included
   --changed     report only findings in staged files (for pre-commit)
   --scope-files report only findings in the files listed in this JSON array
                 (typically \`docgov changed-scope\`'s own output) — the

@@ -166,6 +166,15 @@ runs through first, except
 "does this file state X anywhere?" doesn't carry the same false-positive risk
 that the predicate exists to guard against.
 
+**Rules with nothing to check never print a green summary.** Every rule runs by
+default, configured or not, so the output separates three cases:
+
+| Output | Meaning |
+|---|---|
+| `[rule] skipped — not configured` | The config declares nothing for this rule (no `entries`, `targets`, `fragments`, `patterns`, `sequences` or scope). A legitimate choice; never a failure |
+| `docgov: warning: [rule] configured, but its scope resolved to 0 files (…)` | The rule is configured, but its `scope_dirs`/`root_files` matched no file — usually a typo or a renamed directory. Passes by default; fails under `check --strict-scope` (action input `strict-scope: 'true'`), shadow rules included, because it is a setup defect rather than a finding |
+| A summary with a count | The rule examined that many items. `changelog-retention` over files with no body changelog says so ("None of the N scoped file(s) has a body changelog"), and `version-bump` says "No modified versioned document in this diff" when the diff touched none |
+
 ## Configuration
 
 `.docgov.config.js` is CommonJS, not JSON — so it can hold real regex literals,
