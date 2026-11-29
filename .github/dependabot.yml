@@ -1,0 +1,24 @@
+# Version updates for third-party GitHub Actions. Policy: licorsy/.github,
+# SECURITY-BASELINE.md ("Third-party actions"): every third-party `uses:` is pinned by commit SHA
+# with a `# vX.Y.Z` comment, and Dependabot keeps both current.
+#
+# First-party `licorsy/*@v1` references float on purpose (the moving `v1` tag
+# is the release contract) and are ignored here. A repository outside Licorsy
+# can drop that `ignore` entry.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    # Work lands on develop and reaches main only through promotion; a PR into
+    # the default branch (main) would be refused by the promotion-source check.
+    target-branch: develop
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "licorsy/*"
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope

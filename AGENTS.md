@@ -3,9 +3,9 @@ title: "AGENTS.md"
 doc_type: instruction
 description: "Git branch, commit, and merge policy in force for this repository, scaffolded from the git-governance plugin: the branch flow and prefix taxonomy, Conventional Commits, the autonomous-to-develop and human-gated-to-staging/main permission model (including the /promote-window exception), per-branch merge methods and branch lifecycle, the local and remote validation layers, and how companion plugins compose with it."
 status: active
-version: "2.6.0"
+version: "2.7.0"
 created: 2026-08-01
-updated: 2026-11-28
+updated: 2026-11-29
 language: en
 id: agents-instructions
 owner: Alexandre Clemente
@@ -259,7 +259,8 @@ pin to keep the copies honest.
    `claude plugin install git-governance@git-governance` in the target repo.
 2. Run `/git-check` — it reports what's missing and, with confirmation,
    scaffolds this file plus `CLAUDE.md`, `.pre-commit-config.yaml`,
-   `.github/workflows/pr-checks.yml`, and `.claude/settings.json` via
+   `.github/workflows/pr-checks.yml`, `.github/dependabot.yml`, and
+   `.claude/settings.json` via
    `scripts/init-governance.sh`. It never overwrites a file that already
    exists in the target repo — which matters most for `.claude/settings.json`,
    since a repository that already declares its own `enabledPlugins` keeps
