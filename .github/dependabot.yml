@@ -8,7 +8,9 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    # This repository also publishes a composite action under action/, whose
+    # own `uses:` lines Dependabot only reads when that directory is listed.
+    directories: ["/", "/action"]
     # Work lands on develop and reaches main only through promotion; a PR into
     # the default branch (main) would be refused by the promotion-source check.
     target-branch: develop
