@@ -6,7 +6,7 @@
 #   pre-commit install --hook-type commit-msg
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -15,7 +15,7 @@ repos:
       - id: check-merge-conflict
 
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v3.4.0
+    rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
@@ -30,16 +30,14 @@ repos:
           - build
           - ci
 
-  # If this repo already has a companion plugin's raw hook installed at
-  # .git/hooks/pre-commit (e.g. `docgov init --hook`), register it here
-  # BEFORE running `pre-commit install`, or that hook is silently replaced.
-  # See AGENTS.md ("Companion plugins"). Uncomment and adjust the entry:
+  # docs-governance layer 1: `docgov check --changed` on the staged Markdown.
+  # Uncomment in a repository that has a .docgov.config.js (without one,
+  # docgov exits 2). No local path: pre-commit clones the published hook.
+  # Register it BEFORE running `pre-commit install` if the repo already has
+  # docgov's raw hook at .git/hooks/pre-commit (`docgov init --hook`), or that
+  # hook is silently replaced. See AGENTS.md ("Companion plugins").
   #
-  # - repo: local
+  # - repo: https://github.com/licorsy/docs-governance
+  #   rev: v1.7.1
   #   hooks:
   #     - id: docgov-changed
-  #       name: docgov check --changed
-  #       entry: node <path-to-docgov>/bin/docgov.js check --changed
-  #       language: system
-  #       pass_filenames: false
-  #       always_run: true
