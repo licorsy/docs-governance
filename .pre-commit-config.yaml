@@ -30,14 +30,15 @@ repos:
           - build
           - ci
 
-  # docs-governance layer 1: `docgov check --changed` on the staged Markdown.
-  # Uncomment in a repository that has a .docgov.config.js (without one,
-  # docgov exits 2). No local path: pre-commit clones the published hook.
-  # Register it BEFORE running `pre-commit install` if the repo already has
-  # docgov's raw hook at .git/hooks/pre-commit (`docgov init --hook`), or that
-  # hook is silently replaced. See AGENTS.md ("Companion plugins").
-  #
-  # - repo: https://github.com/licorsy/docs-governance
-  #   rev: v1.7.1
-  #   hooks:
-  #     - id: docgov-changed
+  # docs-governance layer 1 on the staged Markdown. `repo: local` because this
+  # repository dogfoods the engine in its own working tree; every other
+  # repository references the published `docgov-changed` hook instead (see
+  # .pre-commit-hooks.yaml).
+  - repo: local
+    hooks:
+      - id: docgov-changed
+        name: docgov check --changed
+        entry: node bin/docgov.js check --changed
+        language: system
+        pass_filenames: false
+        always_run: true
