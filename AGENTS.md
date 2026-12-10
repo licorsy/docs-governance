@@ -3,9 +3,9 @@ title: "AGENTS.md"
 doc_type: instruction
 description: "Git branch, commit, and merge policy in force for this repository, scaffolded from the git-governance plugin: the branch flow and prefix taxonomy, Conventional Commits, the autonomous-to-develop and human-gated-to-staging/main permission model (including the /promote-window exception), per-branch merge methods and branch lifecycle, the local and remote validation layers, and how companion plugins compose with it."
 status: active
-version: "2.7.0"
+version: "2.7.1"
 created: 2026-08-01
-updated: 2026-11-29
+updated: 2026-12-10
 language: en
 id: agents-instructions
 owner: Alexandre Clemente
@@ -120,11 +120,9 @@ Both commands are required — the first wires up the file-content hooks
 (whitespace, EOF, YAML/JSON, merge-conflict markers), the second wires up the
 Conventional Commits check, which runs at a different git hook stage.
 
-The `docgov check --changed` hook that would make this repo dogfood its own
-layer-1 rule locally is present in `.pre-commit-config.yaml` but commented out
-(see that file for why). Until it's enabled here, this repository's own drift
-is caught remotely, on `staging`/`main` promotion PRs, rather than locally —
-the opposite of "pre-commit is the main gate" for this one rule specifically.
+This repository also runs its own layer-1 rule locally: the `docgov-changed`
+hook in `.pre-commit-config.yaml` runs `docgov check --changed` from the working
+tree on every commit.
 
 ## Remote validation layer (secondary, quota-conscious)
 
