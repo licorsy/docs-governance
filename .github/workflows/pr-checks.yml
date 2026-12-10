@@ -75,7 +75,7 @@ jobs:
 
   # A SEPARATE JOB, not a step in `pre-commit`, and that is the whole point.
   # Steps stop at the first failure, so as a trailing step this check was
-  # hostage to the commit-message lint above: one non-conforming subject in the
+  # hostage to a commit-message lint that ran above it: one non-conforming subject in the
   # range and the documentation check silently did not run at all. That happened
   # on a real promotion here — the run reported `skipped` for this check while
   # the PR looked merely "red on commit messages".
