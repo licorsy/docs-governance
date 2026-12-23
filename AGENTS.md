@@ -3,9 +3,9 @@ title: "AGENTS.md"
 doc_type: instruction
 description: "Git branch, commit, and merge policy in force for this repository, scaffolded from the git-governance plugin: the branch flow and prefix taxonomy, Conventional Commits, the autonomous-to-develop and human-gated-to-staging/main permission model (including the /promote-window exception), per-branch merge methods and branch lifecycle, the local and remote validation layers, and how companion plugins compose with it."
 status: active
-version: "2.7.2"
+version: "2.8.1"
 created: 2026-08-01
-updated: 2026-12-10
+updated: 2026-12-23
 language: en
 id: agents-instructions
 owner: Alexandre Clemente
@@ -98,6 +98,12 @@ promoted commits into a new one, so `staging` stops sharing history with
 stays available into `develop` for work branches whose intermediate commits
 carry no value. Rebase-merge is disabled at the repository level: it offers
 nothing this model needs and rewrites committer metadata on the way in.
+
+### Parallel sessions
+
+One editor window per folder, and commits with explicit paths, never
+`git add -A`. A second simultaneous session works in its own `git worktree` and
+removes it after the merge; the rule is in `agents/git-governance-advisor.md`.
 
 ### Branch lifecycle
 
@@ -239,7 +245,7 @@ restates it only where a pinned `facts` entry keeps the copies identical:
 - A script's contract → owned by that script's header comment only.
 
 **This repository's own `.docgov.config.js` declares one `facts` entry**, not
-the three `git-governance` pins: `docs-governance-guard-clauses`, for the CI
+the four `git-governance` pins: `docs-governance-guard-clauses`, for the CI
 guard's clause count — the fact that drifted here once already, when this
 repository's own `pr-checks.yml` guard was down to one clause while `CLAUDE.md`
 still asserted three (this repo is the engine dogfooding its own rule, which
