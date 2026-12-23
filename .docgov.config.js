@@ -80,12 +80,10 @@ module.exports = {
       // and a pin that only reports is precisely what let the first entry
       // below drift unnoticed in the repository that SHIPS this rule. Turning
       // it off also makes it ELIGIBLE to run under `--changed` — but that only
-      // matters where the `docgov-changed` pre-commit hook is installed. The
-      // hook is now published (`.pre-commit-hooks.yaml`, README "As a
-      // pre-commit hook"); this repository's own `.pre-commit-config.yaml` is
-      // the git-governance scaffold, which carries the hook as a commented
-      // entry, so here this rule's drift is still caught remotely, on
-      // `staging`/`main` promotion PRs, until that entry is uncommented.
+      // matters where the `docgov-changed` pre-commit hook is installed. Here it
+      // is: `.pre-commit-config.yaml` runs it as a local hook, straight from
+      // the working tree, so drift is caught at commit time in a clone that
+      // ran `pre-commit install`, and again on `staging`/`main` promotion PRs.
       shadow: false,
       scope_dirs: ['agents', 'commands'],
       root_files: ['AGENTS.md', 'CLAUDE.md', 'README.md'],
