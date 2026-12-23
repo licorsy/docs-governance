@@ -46,6 +46,8 @@ const RULES = [
   require('../lib/rules/fragment-sync'),
   require('../lib/rules/dead-citations'),
   require('../lib/rules/numbered-reference-consistency'),
+  // Opt-in and shadow (docs-governance#87): no ~~struck-through~~ text in living docs.
+  require('../lib/rules/no-strikethrough'),
 ];
 
 function parseArgs(argv) {

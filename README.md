@@ -51,7 +51,7 @@ at 2 since layer 1 is a `pre-commit` hook and not part of a manual session.
 The ratchet that makes this cheaper over time: **any finding from layer 4 that
 turns out to be mechanically detectable becomes a rule.** For rule types that
 default to shadow mode — `declared_counts`, `sum_decomposition`, `facts`,
-`version_citations`, `dead_citations`, `numbered_reference_consistency` (see
+`version_citations`, `dead_citations`, `numbered_reference_consistency`, `no_strikethrough` (see
 the note under the Rules table below) — that rule reports only, and never
 fails `check`/CI or runs under `--changed`, until a config explicitly sets
 `shadow: false` on it. `fragment_sync` is not a shadow-gated rule type at all:
@@ -171,6 +171,7 @@ WSL-native nvm `node` in that case. The lasting fix is a native `node` first on
 | `fragment_sync` | A canonical block, delimited by `<!-- fragment:id:start/end -->` markers in a source file, must exact-byte-match the same-id block in one or more destination files; an optional `anchor` also asserts that the heading the block restates still exists |
 | `dead_citations` *(shadow)* | An inline-code citation (`` `prompt-042` ``, `` `012-slug.md` ``) resolves to a real file — fills the gap `internal-links` leaves for citations that aren't real Markdown link syntax. Optional `exempt.target_allowlist` (exact strings or `RegExp`) exempts specific citation *targets*, checked per match rather than per line |
 | `numbered_reference_consistency` *(shadow)* | A `layer N`/`step N` style citation resolves to a number in a config-declared canonical sequence |
+| `no_strikethrough` *(shadow)* | A living document carries no `~~struck-through~~` text — the old decision goes to an ADR, a changelog or git, not the prose. Opt-in: needs `scope_dirs`/`root_files`. Fenced code, inline code and the body changelog are exempt ([#87](https://github.com/licorsy/docs-governance/issues/87)) |
 
 **Shadow rules** (`shadow: true` by default in `lib/config.js` — `docgov init`
 doesn't write the field explicitly, so don't expect to find it in a generated
