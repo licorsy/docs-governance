@@ -30,6 +30,9 @@ on:
     types: [published]
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
   release-integrity:
     uses: licorsy/platform-workflows/.github/workflows/release-integrity.yml@v1
