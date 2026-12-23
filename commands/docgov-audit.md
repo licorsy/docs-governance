@@ -58,15 +58,16 @@ whoever directly references one of them. This is the day-to-day path: most
 work touches a narrow slice of the corpus, and re-reading everything on every
 audit is exactly the cost this layer exists to avoid paying twice.
 
-**`--full` (or the user names a scope in the arguments): full corpus scan.**
+**`--full`: full corpus scan.**
 Skip `changed-scope` and launch the `doc-consistency-auditor` subagent with no
 explicit list — its own Step 1 then globs the whole corpus, same as before
 this incremental mode existed. Reserve this for before a `staging`/`main`
 promotion, or a periodic manual pass — the safety net that catches drift
 between documents neither side directly cites, which the one-hop incremental
-scope structurally can't reach. If the user named a scope in the arguments
-instead, pass that through unchanged and skip `changed-scope` too — an
-explicit user-named scope always wins over the default.
+scope structurally can't reach.
+
+**The user names a scope in the arguments:** pass it through unchanged and skip
+`changed-scope` too — an explicit user-named scope always wins over the default.
 
 ## Layer 5 — after you fix anything
 
